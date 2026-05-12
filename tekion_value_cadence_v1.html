@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Value Cadence Framework — Tekion Corp.</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap');
+
+  /* ── SHARED SYSTEM TOKENS ── */
+  :root {
+    --teal:         #04DEBB;
+    --teal-dk:      #17B79F;
+    --teal-xdk:     #0a8a76;
+    --teal-lt:      rgba(4,222,187,0.09);
+    --teal-border:  rgba(4,222,187,0.25);
+    --navy:         #0d2137;
+    --navy-md:      #163352;
+
+    --bg-page:      #f1f5f9;
+    --bg-white:     #ffffff;
+    --bg-offwhite:  #f7f9fc;
+    --border:       #e2e8f0;
+    --border-md:    #cbd5e1;
+
+    --text-primary: #0f172a;
+    --text-body:    #334155;
+    --text-muted:   #64748b;
+    --text-faint:   #94a3b8;
+
+    --cvm-color:    #17B79F;
+    --cvm-bg:       rgba(23,183,159,0.08);
+    --cvm-border:   rgba(23,183,159,0.25);
+
+    --cva-color:    #1a62b5;
+    --cva-bg:       rgba(26,98,181,0.08);
+    --cva-border:   rgba(26,98,181,0.22);
+
+    --shared-color: #6344b5;
+    --shared-bg:    rgba(99,68,181,0.07);
+    --shared-border:rgba(99,68,181,0.20);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Instrument Sans', sans-serif;
+    background: var(--bg-page);
+    color: var(--text-body);
+    font-size: 14px;
+    line-height: 1.65;
+  }
+
+  .page {
+    max-width: 980px;
+    margin: 32px auto;
+    background: var(--bg-white);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 4px 32px rgba(0,0,0,0.10);
+    border: 1px solid var(--border);
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: var(--navy);
+    padding: 36px 48px 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: 0; right: 0;
+    width: 320px; height: 320px;
+    background: radial-gradient(circle at bottom right, rgba(4,222,187,0.08) 0%, transparent 65%);
+    pointer-events: none;
+  }
+  .wordmark {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 20px;
+    letter-spacing: -0.5px;
+    color: var(--teal);
+    line-height: 1;
+    margin-bottom: 14px;
+  }
+  .header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 30px;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: -0.5px;
+    line-height: 1.1;
+    margin-bottom: 5px;
+  }
+  .header-sub {
+    font-size: 14px;
+    color: rgba(255,255,255,0.55);
+    margin-bottom: 20px;
+    max-width: 560px;
+    line-height: 1.6;
+  }
+  .header-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 28px;
+    border-top: 1px solid rgba(255,255,255,0.10);
+    padding-top: 18px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.42);
+  }
+  .header-meta span strong {
+    color: rgba(255,255,255,0.88);
+    display: block;
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+
+  /* ── SYSTEM MAP ── */
+  .system-map {
+    background: var(--navy);
+    border-bottom: 1px solid rgba(4,222,187,0.15);
+    padding: 9px 48px;
+    display: flex;
+    align-items: center;
+    gap: 0;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    overflow-x: auto;
+  }
+  .sm-label {
+    color: var(--teal);
+    margin-right: 16px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+  }
+  .sm-divider {
+    display: inline-block;
+    width: 1px; height: 12px;
+    background: rgba(255,255,255,0.15);
+    margin: 0 4px 0 0;
+    flex-shrink: 0;
+  }
+  .sm-node { display: flex; align-items: center; gap: 0; flex-shrink: 0; }
+  .sm-item {
+    padding: 4px 12px; border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.12);
+    color: rgba(255,255,255,0.38); white-space: nowrap;
+    background: transparent;
+  }
+  .sm-item.active {
+    background: rgba(4,222,187,0.12); border-color: rgba(4,222,187,0.35);
+    color: var(--teal); font-weight: 500;
+  }
+  .sm-arrow { color: rgba(255,255,255,0.18); margin: 0 6px; font-size: 10px; }
+
+  /* ── BODY ── */
+  .body { padding: 40px 48px 52px; }
+
+  .purpose-note {
+    background: var(--teal-lt);
+    border-left: 3px solid var(--teal-dk);
+    padding: 16px 20px;
+    margin-bottom: 32px;
+    border-radius: 0 6px 6px 0;
+    font-size: 13.5px;
+    color: var(--text-body);
+    line-height: 1.7;
+  }
+
+  h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--text-primary);
+    letter-spacing: -0.2px;
+    margin-bottom: 6px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--teal);
+  }
+
+  section { margin-bottom: 48px; }
+
+  .section-intro {
+    font-size: 13.5px;
+    color: var(--text-muted);
+    margin: 12px 0 20px;
+    line-height: 1.7;
+  }
+
+  /* ── TOUCHPOINT COMPARISON CARDS ── */
+  .touchpoint-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 4px;
+  }
+  .touchpoint-card {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .touchpoint-header {
+    padding: 14px 20px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: -0.2px;
+  }
+  .touchpoint-header.checkin { background: var(--cvm-color); color: #fff; }
+  .touchpoint-header.cvr { background: var(--cva-color); color: #fff; }
+  .type-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px; font-weight: 400;
+    letter-spacing: 2px; text-transform: uppercase;
+    opacity: 0.75; display: block; margin-bottom: 4px;
+  }
+  .touchpoint-body { background: var(--bg-white); }
+  .touchpoint-row {
+    display: flex; gap: 12px;
+    padding: 10px 20px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px; align-items: flex-start;
+  }
+  .touchpoint-row:last-child { border-bottom: none; }
+  .row-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px; font-weight: 500;
+    color: var(--text-faint); text-transform: uppercase;
+    letter-spacing: 1px; min-width: 72px;
+    padding-top: 3px; flex-shrink: 0;
+  }
+  .row-val { color: var(--text-body); line-height: 1.55; }
+
+  /* ── OWNERSHIP STRIP ── */
+  .ownership-strip {
+    display: flex; gap: 24px; margin-top: 20px;
+    padding: 14px 18px; background: var(--bg-offwhite);
+    border: 1px solid var(--border); border-radius: 8px;
+    flex-wrap: wrap; align-items: center;
+  }
+  .ownership-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px; letter-spacing: 1.5px;
+    text-transform: uppercase; color: var(--text-faint);
+    flex-shrink: 0;
+  }
+  .ownership-item { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--text-body); }
+  .ownership-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+  /* ── IS / IS NOT ── */
+  .isnot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 4px; }
+  .isnot-card { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .isnot-header {
+    padding: 12px 18px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; letter-spacing: 2px;
+    text-transform: uppercase; font-weight: 500;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-offwhite);
+  }
+  .isnot-header.checkin { color: var(--cvm-color); }
+  .isnot-header.cvr { color: var(--cva-color); }
+  .isnot-cols { display: grid; grid-template-columns: 1fr 1fr; }
+  .isnot-col { padding: 14px 16px; }
+  .isnot-col:first-child { border-right: 1px solid var(--border); }
+  .isnot-col-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px; letter-spacing: 1.5px;
+    text-transform: uppercase; margin-bottom: 10px; font-weight: 500;
+  }
+  .isnot-col:first-child .isnot-col-label { color: var(--teal-xdk); }
+  .isnot-col:last-child .isnot-col-label { color: #b52a2a; }
+  .isnot-item {
+    display: flex; gap: 8px; margin-bottom: 7px;
+    font-size: 12.5px; color: var(--text-body);
+    line-height: 1.5; align-items: flex-start;
+  }
+  .isnot-dot { width: 5px; height: 5px; border-radius: 50%; margin-top: 6px; flex-shrink: 0; }
+  .is-dot { background: var(--teal-dk); }
+  .not-dot { background: #c0392b; opacity: 0.5; }
+
+  /* ── CADENCE TABLE ── */
+  .cadence-wrap {
+    border: 1px solid var(--border); border-radius: 8px;
+    overflow: hidden; margin-top: 4px;
+  }
+  .cadence-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .cadence-table thead tr { background: var(--navy); }
+  .cadence-table thead th {
+    padding: 12px 16px; text-align: left;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px; letter-spacing: 1.5px;
+    text-transform: uppercase; color: rgba(255,255,255,0.55);
+    font-weight: 500; white-space: nowrap;
+  }
+  .cadence-table thead th:first-child { color: var(--teal); }
+  .cadence-table tbody tr { border-bottom: 1px solid var(--border); }
+  .cadence-table tbody tr:last-child { border-bottom: none; }
+  .cadence-table tbody tr:nth-child(even) { background: var(--bg-offwhite); }
+  .cadence-table tbody td {
+    padding: 14px 16px; vertical-align: top;
+    color: var(--text-body); line-height: 1.55;
+  }
+
+  .tier-pill { display: inline-flex; flex-direction: column; gap: 2px; }
+  .t-num { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-faint); }
+  .t-name { font-weight: 700; font-size: 13px; color: var(--text-primary); font-family: 'Syne', sans-serif; }
+  .t-sub { font-size: 11px; color: var(--text-muted); margin-top: 1px; font-style: italic; }
+
+  .freq-badge {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px; letter-spacing: 1px;
+    text-transform: uppercase; padding: 3px 9px;
+    border-radius: 20px; font-weight: 500;
+    white-space: nowrap; margin-bottom: 4px;
+  }
+  .freq-checkin { background: var(--cvm-bg); color: var(--cvm-color); border: 1px solid var(--cvm-border); }
+  .freq-cvr { background: var(--cva-bg); color: var(--cva-color); border: 1px solid var(--cva-border); }
+  .freq-note { display: block; font-size: 11px; color: var(--text-muted); margin-top: 4px; line-height: 1.45; }
+
+  /* ── CALLOUTS ── */
+  .callout { margin-top: 20px; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .callout-header {
+    padding: 10px 18px; background: var(--bg-offwhite);
+    border-bottom: 1px solid var(--border);
+    font-family: 'DM Mono', monospace;
+    font-size: 9px; letter-spacing: 1.5px;
+    text-transform: uppercase; color: var(--text-muted); font-weight: 500;
+  }
+  .callout-body {
+    padding: 14px 18px; font-size: 13px;
+    color: var(--text-body); line-height: 1.7;
+    background: var(--bg-white);
+  }
+  .callout.amber .callout-header { color: #a06800; background: #fff8e1; border-color: #f4d98a; }
+  .callout.amber { border-color: #f4d98a; }
+  .callout.teal .callout-header { color: var(--teal-xdk); background: var(--teal-lt); border-color: var(--teal-border); }
+  .callout.teal { border-color: var(--teal-border); }
+
+  /* ── EXCEPTION BLOCK ── */
+  .exception-block { border: 1px solid var(--teal-border); border-radius: 8px; overflow: hidden; margin-top: 4px; }
+  .exception-header {
+    background: var(--teal-lt); padding: 14px 20px;
+    border-bottom: 1px solid var(--teal-border);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .exception-eyebrow {
+    font-family: 'DM Mono', monospace; font-size: 9px;
+    letter-spacing: 2px; text-transform: uppercase; color: var(--teal-xdk);
+    display: block; margin-bottom: 4px;
+  }
+  .exception-title { font-weight: 600; font-size: 14px; color: var(--text-primary); }
+  .exception-body { padding: 18px 20px; background: var(--bg-white); }
+  .exception-body p { font-size: 13.5px; color: var(--text-body); line-height: 1.7; margin-bottom: 14px; }
+  .exception-body p:last-child { margin-bottom: 0; }
+
+  /* ── CVP CONNECTION TABLE ── */
+  .cvp-table-wrap { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-top: 4px; }
+  .cvp-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .cvp-table thead tr { background: var(--navy); }
+  .cvp-table thead th {
+    padding: 11px 16px; text-align: left;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px; letter-spacing: 1.5px;
+    text-transform: uppercase; color: rgba(255,255,255,0.55);
+    font-weight: 500;
+  }
+  .cvp-table tbody tr { border-bottom: 1px solid var(--border); }
+  .cvp-table tbody tr:last-child { border-bottom: none; }
+  .cvp-table tbody td { padding: 13px 16px; vertical-align: top; color: var(--text-body); line-height: 1.55; }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--navy);
+    color: rgba(255,255,255,0.28);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 48px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  footer strong { color: var(--teal); font-weight: 500; }
+
+  @media print {
+    body { background: #fff; }
+    .page { box-shadow: none; margin: 0; border-radius: 0; }
+    .system-map { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="wordmark">TEKION</div>
+    <h1>Value Cadence Framework</h1>
+    <div class="header-sub">Defining the two structured value engagements that anchor the CVM relationship model — when to use each, how they differ, and how cadence adapts to customer market segment.</div>
+    <div class="header-meta">
+      <span><strong>Version</strong>Q2 2026</span>
+      <span><strong>Primary owner</strong>Customer Value Manager (CVM)</span>
+      <span><strong>Supporting role</strong>Customer Value Architect (CVA)</span>
+      <span><strong>Cadence basis</strong>Customer Market Segment</span>
+    </div>
+  </div>
+
+  <!-- SYSTEM MAP -->
+  <div class="system-map">
+    <span class="sm-label">Tekion Value OS</span>
+    <span class="sm-divider"></span>
+    <div class="sm-node">
+      <span class="sm-item">Dealer Maturity Model</span>
+      <span class="sm-arrow">→</span>
+    </div>
+    <div class="sm-node">
+      <span class="sm-item">Customer Value Plan</span>
+      <span class="sm-arrow">→</span>
+    </div>
+    <div class="sm-node">
+      <span class="sm-item active">Value Cadence Framework</span>
+      <span class="sm-arrow">→</span>
+    </div>
+    <div class="sm-node">
+      <span class="sm-item">Customer Value Review</span>
+    </div>
+  </div>
+
+  <div class="body">
+
+    <div class="purpose-note">
+      Two value engagements define how CVMs stay connected with their dealers: the Customer Value Check-In and the Customer Value Review. They are not interchangeable — they serve different purposes, involve different people, and produce different outputs. This framework defines both and establishes the cadence logic that governs when and how often each is used.
+    </div>
+
+    <!-- SECTION 1: THE TWO VALUE ENGAGEMENTS -->
+    <section>
+      <h2>The Two Value Engagements</h2>
+      <p class="section-intro">Each value engagement has a distinct job. Conflating them — using a Check-In when a CVR is warranted, or turning a CVR into a glorified status call — erodes both the relationship and the value signal.</p>
+
+      <div class="touchpoint-grid">
+
+        <div class="touchpoint-card">
+          <div class="touchpoint-header checkin">
+            <span class="type-eyebrow">Value Engagement 01</span>
+            Customer Value Check-In
+          </div>
+          <div class="touchpoint-body">
+            <div class="touchpoint-row">
+              <div class="row-label">Purpose</div>
+              <div class="row-val">Maintain the relationship. Surface issues early. Keep the CVM visible and accessible between formal reviews.</div>
+            </div>
+            <div class="touchpoint-row">
+              <div class="row-label">Owner</div>
+              <div class="row-val">CVM — initiated and led</div>
+            </div>
+            <div class="touchpoint-row">
+              <div class="row-label">Format</div>
+              <div class="row-val">Phone call or brief video. 20–30 minutes. Conversational, not structured.</div>
+            </div>
+            <div class="touchpoint-row">
+              <div class="row-label">Prep</div>
+              <div class="row-val">Minimal. CVM reviews recent activity and any open items before calling.</div>
+            </div>
+            <div class="touchpoint-row">
+              <div class="row-label">Output</div>
+              <div class="row-val">CRM note. Any flagged issues escalated or routed. No formal summary required.</div>
+            </div>
+            <div class="touchpoint-row">
+              <div class="row-label">Cadence</div>
+              <div class="row-val">Every 1–2 weeks (Enterprise) to every 6–8 weeks (SMB). Frequency is determined by market segment. See cadence model below.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="touchpoint-card">
+          <div class="touchpoint-header cvr">
+            <span class="type-eyebrow">Value Engagement 02</span>
+            Customer Value Review
+          </div>
+          <div class="touchpoint-body">
+            <div class="touchpoint-row">
+              <div class="row-label">Purpose</div>
+              <div class="row-val">Document progress against dealer goals. Review adoption and outcomes. Align on the next maturity milestone.</div>
+            </div>
+            <div class="touchpoint-row">
+              <div class="row-label">Owner</div>
+              <div class="row-val">CVM — facilitates and owns the conversation. CVA contributes adoption data.</div>
+            </div>
+            <div class="touchpoint-row">
+              <div class="row-label">Format</div>
+              <div class="row-val">Structured meeting with agenda. 60–90 minutes. Dealer leadership present.</div>
+            </div>
+            <div class="touchpoint-row">
+              <div class="row-label">Prep</div>
+              <div class="row-val">Significant. CVM prepares goals review; CVA produces adoption brief. Aligned before the meeting.</div>
+            </div>
+            <div class="touchpoint-row">
+              <div class="row-label">Output</div>
+              <div class="row-val">Documented summary with mutual commitments and next milestone. Stored in Customer Value Plan.</div>
+            </div>
+            <div class="touchpoint-row">
+              <div class="row-label">Cadence</div>
+              <div class="row-val">Every 1–3 months (Enterprise) to every 6–9 months (SMB). Frequency and delivery format are determined by market segment. See cadence model below.</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="ownership-strip">
+        <span class="ownership-label">Role ownership</span>
+        <div class="ownership-item"><div class="ownership-dot" style="background:var(--cvm-color);"></div>CVM — owns both value engagements</div>
+        <div class="ownership-item"><div class="ownership-dot" style="background:var(--cva-color);"></div>CVA — contributes to CVR preparation and data</div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: IS / IS NOT -->
+    <section>
+      <h2>Boundaries — What Each Value Engagement Is and Is Not</h2>
+      <p class="section-intro">Clear boundaries prevent both value engagements from drifting into each other and ensure CVMs spend their time — and their dealers' time — the right way.</p>
+
+      <div class="isnot-grid">
+
+        <div class="isnot-card">
+          <div class="isnot-header checkin">Customer Value Check-In</div>
+          <div class="isnot-cols">
+            <div class="isnot-col">
+              <div class="isnot-col-label">Is</div>
+              <div class="isnot-item"><div class="isnot-dot is-dot"></div>A relationship call that keeps the CVM present and informed</div>
+              <div class="isnot-item"><div class="isnot-dot is-dot"></div>An early-warning mechanism for emerging issues</div>
+              <div class="isnot-item"><div class="isnot-dot is-dot"></div>A channel for quick wins, recognitions, and momentum-building</div>
+              <div class="isnot-item"><div class="isnot-dot is-dot"></div>Flexible in format — adapts to the dealer's preference</div>
+              <div class="isnot-item"><div class="isnot-dot is-dot"></div>Low-friction by design — easy to schedule, easy to complete</div>
+            </div>
+            <div class="isnot-col">
+              <div class="isnot-col-label">Is Not</div>
+              <div class="isnot-item"><div class="isnot-dot not-dot"></div>A replacement for the CVR when a formal review is due</div>
+              <div class="isnot-item"><div class="isnot-dot not-dot"></div>A vehicle for presenting adoption data or outcome metrics</div>
+              <div class="isnot-item"><div class="isnot-dot not-dot"></div>A meeting that requires dealer leadership attendance</div>
+              <div class="isnot-item"><div class="isnot-dot not-dot"></div>A structured agenda meeting with prep requirements</div>
+              <div class="isnot-item"><div class="isnot-dot not-dot"></div>A logging exercise — if it takes longer to document than do, it wasn't a Check-In</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="isnot-card">
+          <div class="isnot-header cvr">Customer Value Review</div>
+          <div class="isnot-cols">
+            <div class="isnot-col">
+              <div class="isnot-col-label">Is</div>
+              <div class="isnot-item"><div class="isnot-dot is-dot"></div>A structured business conversation anchored to dealer goals</div>
+              <div class="isnot-item"><div class="isnot-dot is-dot"></div>The formal mechanism for documenting realized value</div>
+              <div class="isnot-item"><div class="isnot-dot is-dot"></div>A joint CVM/CVA effort — prepared together, delivered by CVM</div>
+              <div class="isnot-item"><div class="isnot-dot is-dot"></div>The natural moment for renewal and expansion conversations</div>
+              <div class="isnot-item"><div class="isnot-dot is-dot"></div>Calibrated to the dealer's maturity tier — not one-size-fits-all</div>
+            </div>
+            <div class="isnot-col">
+              <div class="isnot-col-label">Is Not</div>
+              <div class="isnot-item"><div class="isnot-dot not-dot"></div>A QBR with a new name — the agenda leads with dealer goals, not Tekion data</div>
+              <div class="isnot-item"><div class="isnot-dot not-dot"></div>A feature demo or product update session</div>
+              <div class="isnot-item"><div class="isnot-dot not-dot"></div>Skippable — a missed CVR is a documented gap, not a rescheduled call</div>
+              <div class="isnot-item"><div class="isnot-dot not-dot"></div>A CVM monologue — the dealer contributes their goals and context</div>
+              <div class="isnot-item"><div class="isnot-dot not-dot"></div>Complete without mutual commitments captured in the CVP</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SECTION 3: CADENCE MODEL -->
+    <section>
+      <h2>Cadence Model — Anchored to Customer Market Segment</h2>
+      <p class="section-intro">Cadence is driven by market segment — not a one-size-fits-all schedule. Enterprise accounts demand the highest frequency and the most hands-on delivery model. SMB accounts are managed at scale with lighter-touch digital engagement. Canada operates as a distinct segment with its own cadence and delivery expectations. The DMM still governs conversation depth within each CVR; segment determines how often and in what format those conversations happen.</p>
+
+      <div class="cadence-wrap">
+        <table class="cadence-table">
+          <thead>
+            <tr>
+              <th>Segment</th>
+              <th>Customer Value Check-In</th>
+              <th>Customer Value Review (CVR)</th>
+              <th>CVP</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <div class="tier-pill">
+                  <span class="t-name">Enterprise</span>
+                </div>
+              </td>
+              <td>
+                <span class="freq-badge freq-checkin">Every 1–2 weeks</span>
+                <span class="freq-note">Highest-touch model. Named CVM ownership. Proactive relationship investment expected.</span>
+              </td>
+              <td>
+                <span class="freq-badge freq-cvr">Every 1–3 months</span>
+                <span class="freq-note">Onsite + Remote. Executive participation on both sides. CVR is a strategic business conversation, not a status report.</span>
+              </td>
+              <td style="font-size:12.5px;color:var(--teal-xdk);font-weight:600;">Always Current</td>
+            </tr>
+            <tr>
+              <td>
+                <div class="tier-pill">
+                  <span class="t-name">Mid-Market</span>
+                </div>
+              </td>
+              <td>
+                <span class="freq-badge freq-checkin">Every 2–4 weeks</span>
+                <span class="freq-note">Regular cadence with flexibility. CVM-led. Relationship maintained between formal reviews.</span>
+              </td>
+              <td>
+                <span class="freq-badge freq-cvr">Every 3–6 months</span>
+                <span class="freq-note">Remote + Digital. Full CVR format — goals review, adoption data, mutual commitments.</span>
+              </td>
+              <td style="font-size:12.5px;color:var(--teal-xdk);font-weight:600;">Always Current</td>
+            </tr>
+            <tr>
+              <td>
+                <div class="tier-pill">
+                  <span class="t-name">SMB</span>
+                  <span class="t-sub">Virtual Value Assistance</span>
+                </div>
+              </td>
+              <td>
+                <span class="freq-badge freq-checkin">Every 6–8 weeks</span>
+                <span class="freq-note">Scaled engagement model. VVA team managed. Digital-first, higher account volume per CVM.</span>
+              </td>
+              <td>
+                <span class="freq-badge freq-cvr">Every 6–9 months</span>
+                <span class="freq-note">Remote + Digital. Streamlined CVR format calibrated for scale. VVA-to-CVM handoff triggered by escalation or growth signal.</span>
+              </td>
+              <td style="font-size:12.5px;color:var(--teal-xdk);font-weight:600;">Always Current</td>
+            </tr>
+            <tr>
+              <td>
+                <div class="tier-pill">
+                  <span class="t-name">Canada</span>
+                  <span class="t-sub">Distinct market model</span>
+                </div>
+              </td>
+              <td>
+                <span class="freq-badge freq-checkin">Every 2–4 weeks</span>
+                <span class="freq-note">Mirrors Mid-Market frequency. Virtual participation by default — deliberate design required for regional coverage.</span>
+              </td>
+              <td>
+                <span class="freq-badge freq-cvr">Every 3–6 months</span>
+                <span class="freq-note">Onsite + Remote. Canada operates as a named segment with distinct market dynamics and its own cadence authority.</span>
+              </td>
+              <td style="font-size:12.5px;color:var(--teal-xdk);font-weight:600;">Always Current</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout amber" style="margin-top:20px;">
+        <div class="callout-header">Operational note</div>
+        <div class="callout-body">CVP currency is non-negotiable across all segments. "Always Current" is not aspirational — it is the operating standard. A CVR run against a stale CVP is not a CVR; it is an unstructured conversation with no documented outcome. CVM account load and territory design should be validated to confirm these cadence ranges are operationally viable at scale.</div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: CONNECTION TO CVP -->
+    <section>
+      <h2>Connection to the Customer Value Plan</h2>
+      <p class="section-intro">Both value engagements connect back to the Customer Value Plan (CVP). The CVP is the account document — the Check-In and CVR are the mechanisms that keep it current.</p>
+
+      <div class="cvp-table-wrap">
+        <table class="cvp-table">
+          <thead>
+            <tr>
+              <th>Value Engagement</th>
+              <th>CVP interaction</th>
+              <th>Who updates</th>
+              <th>Timing</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="font-weight:600;color:var(--cvm-color);">Customer Value Check-In</td>
+              <td style="font-size:12.5px;">CRM note captured. Flagged issues logged. No formal CVP update required unless a significant change is surfaced.</td>
+              <td style="font-size:12.5px;">CVM</td>
+              <td style="font-size:12.5px;">Within 24 hours of call</td>
+            </tr>
+            <tr>
+              <td style="font-weight:600;color:var(--cva-color);">Customer Value Review</td>
+              <td style="font-size:12.5px;">CVP updated with: progress against goals, adoption snapshot (CVA input), mutual commitments, and next maturity milestone. The CVR output lives in the CVP.</td>
+              <td style="font-size:12.5px;">CVM (primary) with CVA data contribution</td>
+              <td style="font-size:12.5px;">Within 48 hours of CVR completion</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout teal" style="margin-top:20px;">
+        <div class="callout-header">Framework dependency</div>
+        <div class="callout-body">A CVR cannot be run effectively without a Customer Value Plan in place. The CVP is the account document that the CVR reviews — without it, the CVM has no documented goals to measure against, and the CVR becomes a feature tour by default. The CVP must be established at the first formal CVR, at latest.</div>
+      </div>
+    </section>
+
+  </div>
+
+  <footer>
+    <span>Confidential &nbsp;·&nbsp; <strong>Tekion Corp.</strong></span>
+    <span>CS Transformation &nbsp;·&nbsp; Phase 1 — April 2026</span>
+  </footer>
+
+</div>
+</body>
+</html>
